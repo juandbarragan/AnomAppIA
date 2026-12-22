@@ -6,7 +6,7 @@
 
 Sistema unificado de inteligencia artificial diseñado para la detección preventiva de anomalías operativas y transaccionales en los sectores **Financiero** y **Retail**, incorporando métricas de explicabilidad (XAI), respaldo matemático auditado y simulación en tiempo real.
 
-> **🌐 Demo Interactiva en Vivo:** [Pega aquí tu enlace de Streamlit Cloud]
+> **🌐 Demo Interactiva en Vivo:** https://anomappia.streamlit.app/
 
 ---
 
