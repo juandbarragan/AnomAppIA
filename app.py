@@ -65,11 +65,12 @@ def generate_retail_data(n=500):
 # --- MOTOR DE IA Y EXPLICABILIDAD ---
 def run_anomaly_detection(df, feature_cols, contamination):
     X = df[feature_cols].astype(float)
+    X_vals = X.values # Evita el UserWarning de feature names en scikit-learn
     
     model = IsolationForest(contamination=contamination, random_state=42)
-    df["Prediccion"] = model.fit_predict(X)
+    df["Prediccion"] = model.fit_predict(X_vals)
     
-    raw_scores = -model.decision_function(X)
+    raw_scores = -model.decision_function(X_vals)
     df["Risk_Score"] = np.interp(raw_scores, (raw_scores.min(), raw_scores.max()), (1, 99)).round(1)
     df["Estado"] = df["Prediccion"].map({1: "Normal", -1: "Anomalía"})
     
@@ -145,6 +146,18 @@ else:
 
     df_res, _ = run_anomaly_detection(df_raw, features, sensibilidad)
     x_col, y_col, id_col = "Valor_Ticket_COP", "Descuento_Aplicado_Pct", "ID_Ticket"
+
+# --- GUÍA RÁPIDA DE USO (MANUAL DE USUARIO) ---
+with st.expander("📖 Guía Rápida de Uso — ¿Cómo explorar este prototipo?", expanded=True):
+    st.markdown("""
+    Bienvenido al **Pronus AI Risk Engine**. Este prototipo evalúa **515 operaciones sintéticas** (500 habituales + 15 anomalías inyectadas) para demostrar detección de riesgo en tiempo real:
+    
+    1. **Cambia de Industria (Panel Izquierdo):** Alterna entre el **Sector Financiero** (fraude/LAFT) y el **Sector Retail** (pérdida desconocida en POS) para ver cómo el mismo motor de IA se adapta a distintas variables.
+    2. **Calibra la Sensibilidad:** Usa el deslizador superior en la barra lateral para ajustar qué porcentaje de anomalías esperadas busca el algoritmo *Isolation Forest*.
+    3. **Simula un Caso en Vivo (`⚡ Simular...`):** Ingresa tus propios valores en el formulario lateral y haz clic en **Evaluar**. Tu operación aparecerá marcada como **`FIN-LIVE`** o **`RET-LIVE`** en el mapa de dispersión y en la tabla de alertas prioritarias.
+    4. **Audita la Explicabilidad y Teoría:** Revisa la columna **`Explicacion_IA`** para ver qué variable detonó cada alerta, y desplázate hacia abajo para consultar el respaldo matemático y el roadmap de mejora continua.
+    """)
+
 
 # --- KPIS SUPERIORES ---
 total_tx = len(df_res)
@@ -237,4 +250,24 @@ else:
         st.latex(r"Z_i = \left| \frac{x_i - \mu_i}{\sigma_i} \right|")
         st.markdown("""
         * **Ejemplo aplicado:** Si el descuento promedio en tienda es del 4% ($\mu=4, \sigma=3$) y se registra un ticket con 75% de descuento ($Z = 23.6$), el sistema señala `Descuento_Aplicado_Pct` como la causa raíz de la alerta.
+        """)
+
+# --- ROADMAP Y MEJORAS FUTURAS (HUMAN-IN-THE-LOOP) ---
+st.markdown("---")
+st.subheader("🚀 Roadmap de Evolución a Producción")
+
+with st.expander("🔄 Estrategia Human-in-the-Loop (Active Learning en Zona Gris 65 - 85)", expanded=True):
+    col_r1, col_r2 = st.columns([1.5, 1])
+    with col_r1:
+        st.markdown("""
+        **De No Supervisado a Modelo Híbrido Auto-Mejorable:**
+        * **Automatización de Extremos:** Operaciones con score **< 65** se aprueban sin fricción; scores **> 85** detonan bloqueo preventivo inmediato.
+        * **Curaduría en Zona Gris (65 – 85):** Las alertas en este rango de incertidumbre pasan a una interfaz de *feedback* donde el analista valida si fue un **Verdadero Positivo** o un **Falso Positivo**.
+        * **Reentrenamiento Continuo:** Esas etiquetas alimentan un pipeline de aprendizaje supervisado (*Active Learning*) que recalibra los pesos del modelo y reduce la fatiga de alertas con el tiempo.
+        """)
+    with col_r2:
+        st.info("""
+        **Otras mejoras planificadas:**
+        * ⚡ **Streaming en vivo:** Ingesta vía Kafka + Redis para scoring en < 50 ms.
+        * 🤖 **Copiloto Generativo:** Uso de SHAP + LLM para redactar borradores automáticos de reportes regulatorios (ROS) o actas de auditoría.
         """)

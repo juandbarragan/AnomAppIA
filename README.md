@@ -70,3 +70,15 @@ AnomappIA/
    ```bash
    streamlit run app.py
    ```
+
+## 🚀 Roadmap y Posibles Mejoras (Evolución a Producción)
+
+Para llevar este prototipo a un entorno productivo de alta escala, se plantean las siguientes evoluciones arquitectónicas:
+
+* **1. Aprendizaje Activo con *Human-in-the-Loop* (Zona Gris 65 – 85):**
+  * Actualmente, el motor opera de forma no supervisada. Como siguiente fase, las alertas con **Risk Score entre 65 y 85** (zona de incertidumbre) se enrutarán a una cola de revisión donde el analista de cumplimiento o auditor etiquetará el caso como *"Fraude/Anomalía Confirmada"* o *"Falso Positivo"*.
+  * Este *feedback* continuo permitirá construir un dataset etiquetado de alta calidad para entrenar modelos supervisados o híbridos (ej. *XGBoost* + *Isolation Forest*), reduciendo progresivamente los falsos positivos.
+* **2. Procesamiento en Tiempo Real (*Event-Driven Architecture*):**
+  * Migrar la ingesta por lotes hacia un bus de eventos (Apache Kafka / AWS Kinesis) conectado a un motor de *features* en memoria (Redis) para evaluar reglas de velocidad transaccional en milisegundos.
+* **3. Explicabilidad Avanzada con SHAP + LLM:**
+  * Complementar el diagnóstico estadístico actual (*Z-Score*) con valores **SHAP** (*SHapley Additive exPlanations*) conectados a un LLM para redactar automáticamente el borrador del Reporte de Operación Sospechosa (ROS) o el acta de auditoría en tienda.
